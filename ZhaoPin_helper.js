@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         智联海投助手
 // @namespace    https://github.com/DYxiaochen
-// @version      1.4.0.0
+// @version      1.5.0.0
 // @description  移植自小臣版AI-Boss海投助手（基于Yangshengzhou开源项目）。适配智联招聘新版双栏职位页，自动扫描岗位、批量投递；并支持 i.zhaopin.com 消息页的 AI 自动回复
 // @author       移植版 (原作: 小臣 / Yangshengzhou)
 // @match        https://www.zhaopin.com/*
@@ -2201,7 +2201,8 @@
     ),
 
     // 智联投递方式：apply = 立即投递（直接投简历）；chat = 先聊聊（打招呼）
-    deliverMode: LS.get("deliverMode") || "apply",
+    // 默认先打招呼：智联的招呼语由平台自动发出，聊天转化率通常高于直接投递
+    deliverMode: LS.get("deliverMode") || "chat",
   };
 
   function saveSettings() {
@@ -2242,7 +2243,7 @@
       settings.excludeHeadhunters.toString()
     );
 
-    LS.set("deliverMode", settings.deliverMode || "apply");
+    LS.set("deliverMode", settings.deliverMode || "chat");
 
     if (state.settings) {
       Object.assign(state.settings, settings);
@@ -3420,13 +3421,13 @@
     deliverModeSelect.style.cssText =
       "margin-top:10px;padding:10px 12px;border-radius:8px;border:1px solid rgba(0,123,255,0.2);width:100%;font-size:13px;background:white;color:#333;";
     [
-      { value: "apply", text: "立即投递简历（推荐）" },
       { value: "chat", text: "先聊聊（打招呼）" },
+      { value: "apply", text: "立即投递简历" },
     ].forEach((o) => {
       const opt = document.createElement("option");
       opt.value = o.value;
       opt.textContent = o.text;
-      if ((settings.deliverMode || "apply") === o.value) opt.selected = true;
+      if ((settings.deliverMode || "chat") === o.value) opt.selected = true;
       deliverModeSelect.appendChild(opt);
     });
     deliverModeSelect.addEventListener("change", () => {
@@ -6757,6 +6758,12 @@
       Core.log(
         `筛选条件：职位名包含【${state.includeKeywords.join("、") || "无"
         }】，工作地包含【${state.locationKeywords.join("、") || "无"}】`
+      );
+      Core.log(
+        `投递方式：${settings.deliverMode === "apply"
+          ? "立即投递简历"
+          : "先聊聊（打招呼）"
+        }`
       );
 
       // 处理工作地：未填则沿用当前页面，已填则按需切换城市
